@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn SOLID Principles </title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧩</text></svg>">
+
+    <style>
+        /* CSS Variables for Light & Dark Mode */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            --code-bg: #1e1e2e;
+            --nav-hover: #eff6ff;
+            --analogy-bg: #fffbeb;
+            --analogy-border: #fcd34d;
+            --analogy-text: #92400e;
+        }
+
+        [data-theme="dark"] {
+            --primary: #60a5fa;
+            --primary-hover: #93c5fd;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --code-bg: #0d1117;
+            --nav-hover: #334155;
+            --analogy-bg: #2d2a1b;
+            --analogy-border: #d97706;
+            --analogy-text: #fde68a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            display: flex;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        nav {
+            width: 300px;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav h1 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        nav li { margin-bottom: 0.5rem; }
+
+        nav a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: var(--nav-hover);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+        .theme-toggle:hover { background-color: var(--nav-hover); }
+
+        /* Main Content Area */
+        main {
+            margin-left: 300px;
+            flex: 1;
+            padding: 3rem 4rem;
+            max-width: 1100px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Principle Sections */
+        .content-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .content-section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            color: var(--primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+        }
+
+        .description {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Analogy Box */
+        .analogy {
+            background-color: var(--analogy-bg);
+            border-left: 4px solid var(--analogy-border);
+            padding: 1.5rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            color: var(--analogy-text);
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+        .analogy strong { color: var(--analogy-border); font-size: 1.1rem;}
+
+        /* Code Block Styling */
+        .code-container { margin-top: 2rem; }
+
+        .code-window {
+            border-radius: 0.75rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .code-header {
+            background-color: #1e1e2e;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .mac-dots {
+            display: flex;
+            gap: 6px;
+            margin-right: 15px;
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot.red { background-color: #ff5f56; }
+        .dot.yellow { background-color: #ffbd2e; }
+        .dot.green { background-color: #27c93f; }
+
+        .code-title {
+            color: #a1a1aa;
+            font-size: 0.85rem;
+            font-family: monospace;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .bad-title { color: #ef4444; font-weight: bold;}
+        .good-title { color: #10b981; font-weight: bold;}
+
+        pre {
+            background-color: var(--code-bg);
+            color: #e2e8f0;
+            padding: 1.5rem;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .keyword { color: #c678dd; }
+        .classname { color: #e5c07b; }
+        .method { color: #61afef; }
+        .string { color: #98c379; }
+        .comment { color: #6b7280; font-style: italic; }
+
+        /* Responsive Design */
+        @media (max-width: 850px) {
+            body { flex-direction: column; }
+            nav {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 1.5rem;
+            }
+            main { margin-left: 0; padding: 1.5rem; }
+            .content-section { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1>🧩 SOLID Learn</h1>
+        <ul>
+            <li><a href="#home" class="nav-link active" onclick="showSection('home')">🏠 Overview</a></li>
+            <li><a href="#srp" class="nav-link" onclick="showSection('srp')">S - Single Responsibility</a></li>
+            <li><a href="#ocp" class="nav-link" onclick="showSection('ocp')">O - Open/Closed</a></li>
+            <li><a href="#lsp" class="nav-link" onclick="showSection('lsp')">L - Liskov Substitution</a></li>
+            <li><a href="#isp" class="nav-link" onclick="showSection('isp')">I - Interface Segregation</a></li>
+            <li><a href="#dip" class="nav-link" onclick="showSection('dip')">D - Dependency Inversion</a></li>
+        </ul>
+        <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+            🌙 Dark Mode
+        </button>
+    </nav>
+
+    <main>
+        <div id="home" class="content-section active">
+            <h2>Master Clean Architecture</h2>
+            <p class="subtitle">The Blueprint for Scalable Software</p>
+            <p class="description">
+                Writing code that works is easy. Writing code that <i>survives</i> changing requirements, new features, and team scaling is hard. That is where SOLID comes in.
+            </p>
+            <p class="description">
+                Introduced by Robert C. Martin, the SOLID principles are five rules that help developers write code that is modular, maintainable, and robust. 
+            </p>
+            <div class="analogy">
+                <strong>💡 Think of it like Lego blocks.</strong><br> 
+                If you glue all your Lego pieces together, you can never change your creation without breaking it. SOLID principles teach you how to snap pieces together so they can be easily swapped, upgraded, or removed later without destroying the whole castle.
+            </div>
+            <p class="description">Select a principle from the sidebar to begin.</p>
+        </div>
+
+        <div id="srp" class="content-section">
+            <h2>Single Responsibility Principle</h2>
+            <p class="subtitle">A class should have one reason to change.</p>
+            
+            <div class="analogy">
+                <strong>🍔 Real-World Analogy: The Restaurant Worker</strong><br>
+                Imagine going to a restaurant where the same person greets you, cooks your food, serves your table, and washes your dishes. If they burn their hand cooking, the whole restaurant shuts down. A good restaurant separates these responsibilities: a Host, a Chef, and a Waiter. Your classes should be the same.
+            </div>
+
+            <p class="description">
+                When a class handles too many tasks, it becomes highly coupled. A change to the database logic might accidentally break the user interface logic.
+            </p>
+
+            <div class="code-container">
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title bad-title">❌ user.ts (Violation)</span>
+                    </div>
+<pre><code><span class="keyword">class</span> <span class="classname">User</span> {
+    <span class="keyword">constructor</span>(name) { this.name = name; }
+
+    <span class="method">saveToDatabase</span>() {
+        <span class="comment">// Handles database logic inside the user object</span>
+        db.connect();
+        db.save(this.name);
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title good-title">✅ user.ts & repository.ts (Refactored)</span>
+                    </div>
+<pre><code><span class="comment">// Responsibility 1: Holding User Data</span>
+<span class="keyword">class</span> <span class="classname">User</span> {
+    <span class="keyword">constructor</span>(name) { this.name = name; }
+}
+
+<span class="comment">// Responsibility 2: Database Operations</span>
+<span class="keyword">class</span> <span class="classname">UserRepository</span> {
+    <span class="method">save</span>(user) {
+        db.connect();
+        db.save(user.name);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div id="ocp" class="content-section">
+            <h2>Open/Closed Principle</h2>
+            <p class="subtitle">Open for extension, closed for modification.</p>
+
+            <div class="analogy">
+                <strong>🧥 Real-World Analogy: Putting on a Coat</strong><br>
+                If it gets cold outside, you don't genetically modify your body to grow fur (modification). Instead, you put on a coat (extension). Your code should be the same: you should be able to add new behaviors by adding new code, not by altering existing, working code.
+            </div>
+
+            <div class="code-container">
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title bad-title">❌ notification.ts (Violation)</span>
+                    </div>
+<pre><code><span class="keyword">class</span> <span class="classname">NotificationService</span> {
+    <span class="method">send</span>(type, message) {
+        <span class="keyword">if</span> (type === <span class="string">'email'</span>) {
+            <span class="comment">// send email</span>
+        } <span class="keyword">else if</span> (type === <span class="string">'sms'</span>) {
+            <span class="comment">// What if we want to add Push Notifications later?</span>
+            <span class="comment">// We have to modify this existing class!</span>
+        }
+    }
+}</code></pre>
+                </div>
+
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title good-title">✅ notification.ts (Refactored)</span>
+                    </div>
+<pre><code><span class="keyword">interface</span> <span class="classname">MessageSender</span> { <span class="method">send</span>(msg): void; }
+
+<span class="keyword">class</span> <span class="classname">EmailSender</span> <span class="keyword">implements</span> <span class="classname">MessageSender</span> {
+    <span class="method">send</span>(msg) { <span class="comment">/* send email */</span> }
+}
+
+<span class="keyword">class</span> <span class="classname">SmsSender</span> <span class="keyword">implements</span> <span class="classname">MessageSender</span> {
+    <span class="method">send</span>(msg) { <span class="comment">/* send sms */</span> }
+}
+
+<span class="comment">// We can add new senders without touching this class!</span>
+<span class="keyword">class</span> <span class="classname">NotificationService</span> {
+    <span class="method">sendNotification</span>(sender, msg) {
+        sender.<span class="method">send</span>(msg);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div id="lsp" class="content-section">
+            <h2>Liskov Substitution Principle</h2>
+            <p class="subtitle">Subtypes must be substitutable for their base types.</p>
+
+            <div class="analogy">
+                <strong>🦆 Real-World Analogy: The Toy Duck</strong><br>
+                If it looks like a duck and quacks like a duck, but needs batteries to work, you probably have the wrong abstraction. If your app expects a real Duck but receives a Toy Duck, it will crash when it tries to feed it bread.
+            </div>
+
+            <div class="code-container">
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title bad-title">❌ bird.ts (Violation)</span>
+                    </div>
+<pre><code><span class="keyword">class</span> <span class="classname">Bird</span> {
+    <span class="method">fly</span>() { <span class="keyword">return</span> <span class="string">"I am flying!"</span>; }
+}
+
+<span class="keyword">class</span> <span class="classname">Penguin</span> <span class="keyword">extends</span> <span class="classname">Bird</span> {
+    <span class="method">fly</span>() { 
+        <span class="comment">// Penguins can't fly! This breaks expectations.</span>
+        <span class="keyword">throw new</span> <span class="classname">Error</span>(<span class="string">"Cannot fly"</span>); 
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div id="isp" class="content-section">
+            <h2>Interface Segregation Principle</h2>
+            <p class="subtitle">Don't force clients to implement interfaces they don't use.</p>
+
+            <div class="analogy">
+                <strong>🔌 Real-World Analogy: The Bloated Adapter</strong><br>
+                Imagine buying a simple pair of headphones, but the cable has a USB-C plug, an HDMI plug, a VGA plug, and a toaster plug attached to it. It's too bulky. You only want the audio plug. Interfaces should be similarly small and focused.
+            </div>
+
+            <div class="code-container">
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title bad-title">❌ printer.ts (Violation)</span>
+                    </div>
+<pre><code><span class="keyword">interface</span> <span class="classname">Machine</span> {
+    <span class="method">print</span>(): void;
+    <span class="method">scan</span>(): void;
+    <span class="method">fax</span>(): void;
+}
+
+<span class="keyword">class</span> <span class="classname">BasicPrinter</span> <span class="keyword">implements</span> <span class="classname">Machine</span> {
+    <span class="method">print</span>() { <span class="comment">/* prints */</span> }
+    <span class="method">scan</span>() { <span class="keyword">throw new</span> <span class="classname">Error</span>(<span class="string">"Can't scan!"</span>); } <span class="comment">// Forced to implement</span>
+    <span class="method">fax</span>() { <span class="keyword">throw new</span> <span class="classname">Error</span>(<span class="string">"Can't fax!"</span>); }  <span class="comment">// Forced to implement</span>
+}</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <div id="dip" class="content-section">
+            <h2>Dependency Inversion Principle</h2>
+            <p class="subtitle">Depend on abstractions, not concretions.</p>
+
+            <div class="analogy">
+                <strong>💡 Real-World Analogy: The Wall Socket</strong><br>
+                When you buy a lamp, you plug it into a standard wall socket. You don't care if the electricity comes from a nuclear plant, solar panels, or a hamster on a wheel. The lamp depends on the "Socket Interface", not the "Power Plant Implementation".
+            </div>
+
+            <div class="code-container">
+                <div class="code-window">
+                    <div class="code-header">
+                        <div class="mac-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+                        <span class="code-title bad-title">❌ store.ts (Violation)</span>
+                    </div>
+<pre><code><span class="keyword">class</span> <span class="classname">StripeAPI</span> {
+    <span class="method">charge</span>(amount) { <span class="comment">/* logic */</span> }
+}
+
+<span class="keyword">class</span> <span class="classname">Store</span> {
+    <span class="comment">// Store is tightly coupled directly to Stripe.</span>
+    <span class="comment">// Switching to PayPal would require rewriting this class.</span>
+    stripe = <span class="keyword">new</span> <span class="classname">StripeAPI</span>();
+
+    <span class="method">checkout</span>(amount) {
+        this.stripe.<span class="method">charge</span>(amount);
+    }
+}</code></pre>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Tab Navigation Logic
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            const activeLink = Array.from(document.querySelectorAll('.nav-link'))
+                .find(link => link.getAttribute('href') === `#${sectionId}`);
+            if (activeLink) activeLink.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Handle URL Hashes
+        window.addEventListener('DOMContentLoaded', () => {
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                showSection(hash);
+            }
+        });
+
+        // Theme Toggle Logic
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById('themeBtn');
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            
+            if (isDark) {
+                html.setAttribute('data-theme', 'light');
+                btn.innerHTML = '🌙 Dark Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                btn.innerHTML = '☀️ Light Mode';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.getElementById('themeBtn').innerHTML = '☀️ Light Mode';
+        }
+    </script>
+</body>
+</html>
